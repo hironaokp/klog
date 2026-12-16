@@ -1,1 +1,227 @@
-Hello, world!
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Operating System Notes</title>
+
+    <style>
+	.inner-table {
+	    border-collapse: collapse;
+	    margin: 12px 0;
+	}
+
+	.inner-table th,
+	.inner-table td {
+	    border: none;
+	    background: none;
+	    padding: 2px 24px 2px 0;
+	    text-align: left;
+	}      
+        body {
+            max-width: 800px;
+            margin: 16px auto;
+            padding: 0 16px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        h1 {
+            font-weight: normal;
+            text-align: center;
+            font-size: 28px;
+            margin: 16px 0 32px;
+        }
+
+        h2 {
+            font-weight: normal;
+            background: lightgray;
+            font-size: 16px;
+            padding: 3px 12px;
+            padding-top: 5px;
+            margin-top: 24px;
+            text-transform: uppercase;
+        }
+
+        h3 {
+            font-size: 15px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .book-covers {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .book-covers img {
+            height: 240px;
+            width: auto;
+        }
+
+        /* Update history */
+
+        .updates {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px 24px;
+        }
+
+        .updates dt {
+            font-style: italic;
+        }
+
+        .updates dd {
+            margin: 0;
+        }
+
+        /* Notes */
+
+        .notes {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .notes td {
+            vertical-align: top;
+            padding: 6px 16px 4px 0;
+	    line-height: 1.6;
+        }
+
+        .notes td:first-child,
+        .notes td:nth-child(2) {
+            width: 1%;
+            white-space: nowrap;
+        }
+
+        .page {
+            color: #606060;
+            font-style: italic;
+        }
+
+        .comment {
+            color: green;
+        }
+
+        .memo {
+            color: blue;
+        }
+
+        .remark {
+            color: red;
+        }
+
+        .question {
+            color: #304a98;
+        }
+
+        .doubt {
+            color: #805079;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 14px;
+            margin: 32px 0;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 15px;
+            margin-top: 16px;
+            margin-bottom: 4px;
+        }
+
+	.notes td:nth-child(2) {
+	    font-style: italic;
+	}	
+        @media (max-width: 480px) {
+            .book-covers img {
+                height: auto;
+                max-width: calc(50% - 8px);
+                object-fit: contain;
+            }
+
+            .notes td {
+                padding-right: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body id="top">
+
+    <div class="subtitle">コンピューターシステム 学習メモ</div>
+
+    <h1>オペレーティングシステム：設計と実装［第 3 版］</h1>
+
+    <div class="book-covers">
+        <img
+            src="theminixbook-en.jpg"
+            alt="English edition">
+
+        <img
+            src="theminixbook-jp.jpg"
+            alt="Japanese edition">
+    </div>
+
+    <h2>更新記録</h2>
+
+    <dl class="updates">
+        <dt>2026-12-17</dt>
+        <dd>相互排除実現の方式に関していくつかのメモ，注意を追加．</dd>
+    </dl>
+
+    <h2 id="processes">プロセス管理</h2>
+
+    <table class="notes">
+        <tbody>
+
+            <tr>
+                <td class="page">p. 78</td>
+                <td class="memo">メモ</td>
+                <td>
+		  ロック変数方式（lock variables）がだめなのは，P0 がロック変数をチェックして書き換えるまでの間に P1 がロック変数のチェックまたは書き換えを実行しうるから．
+		  これは資源の競合問題そのものでもある．
+		</td>
+            </tr>
+	    
+            <tr>
+                <td class="page">p. 79</td>
+                <td class="remark">注意</td>
+                <td>
+		  図 2.10 の while 文の中身はない．
+		  コメントのあとのセミコロンが while 文の終端．
+		</td>
+            </tr>
+
+            <tr>
+                <td class="page">p. 79</td>
+                <td class="memo">メモ</td>
+                <td>
+		  厳密な相互実行方式（strict alternation）に伴う問題の本質は P1 が non-critical 領域の実行をしているときに，
+		  P0 が共有資源にアクセスできないという状況が発生しうること．
+		</td>
+            </tr>
+
+            <tr>
+                <td class="page">p. 80</td>
+                <td class="remark">注意</td>
+                <td>
+		  図 2.11 の other = 1 - process はもう一つのプロセスの番号を取得している．
+		  プロセス数が 2 である状況を考えているから正当化される所業．
+		</td>
+            </tr>
+	    
+	    
+        </tbody>
+    </table>
+
+</body>
+</html>
