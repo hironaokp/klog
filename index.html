@@ -151,6 +151,10 @@
                 padding-right: 8px;
             }
         }
+	code, pre, tt {
+	    font-family: "Courier New", Courier, monospace;
+	    font-size: 1em;
+	}	
     </style>
 </head>
 
@@ -186,7 +190,7 @@
                 <td class="page">p. 78</td>
                 <td class="memo">メモ</td>
                 <td>
-		  ロック変数方式（lock variables）がだめなのは，P0 がロック変数をチェックして書き換えるまでの間に P1 がロック変数のチェックまたは書き換えを実行しうるから．
+		  ロック変数方式がだめなのは，<code>P0</code> がロック変数をチェックして書き換えるまでの間に <code>P1</code> がロック変数のチェックまたは書き換えを実行しうるから．
 		  これは資源の競合問題そのものでもある．
 		</td>
             </tr>
@@ -195,8 +199,8 @@
                 <td class="page">p. 79</td>
                 <td class="remark">注意</td>
                 <td>
-		  図 2.10 の while 文の中身はない．
-		  コメントのあとのセミコロンが while 文の終端．
+		  図 2.10 の <code>while</code> 文の中身はない．
+		  コメントのあとのセミコロンが <code>while</code> 文の終端．
 		</td>
             </tr>
 
@@ -204,8 +208,17 @@
                 <td class="page">p. 79</td>
                 <td class="memo">メモ</td>
                 <td>
-		  厳密な相互実行方式（strict alternation）に伴う問題の本質は P1 が non-critical 領域の実行をしているときに，
-		  P0 が共有資源にアクセスできないという状況が発生しうること．
+		  厳密な相互実行方式に伴う問題の本質は <code>P1</code> が非クリティカル領域の実行をしているときに，
+		  <code>P1</code> が共有資源にアクセスできないという状況が発生しうること．
+		  例えば、
+		  <pre>
+<code>turn  0  1  0  0  1  1</code>
+<code>P0   CR NC NC CR NC BW</code>
+<code>P1   BW CR NC NC NC NC  (NC = non critical, CR = critical, BW = busy waiting)</code>
+</pre>
+		  という状況が生じうる。
+		  最後に注目すると、<code>P1</code> は非クリティカル領域を実行しているのにもかかわらず、<code>turn</code> が <code>1</code> なので <code>P0</code> は busy waiting 状態になる。
+		  資源の競合は発生しないが、これは望ましくない。
 		</td>
             </tr>
 	    
