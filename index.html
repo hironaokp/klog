@@ -181,6 +181,11 @@
         <dd>相互排除実現の方式に関していくつかのメモ，注意を追加．</dd>
     </dl>
 
+    <dl class="updates">
+        <dt>2026-12-22</dt>
+        <dd>Peterson の解放，TSL 命令の利用，優先度逆転問題などに関するメモを追加．</dd>
+    </dl>
+    
     <h2 id="processes">プロセス管理</h2>
 
     <table class="notes">
@@ -201,6 +206,10 @@
                 <td>
 		  図 2.10 の <code>while</code> 文の中身はない．
 		  コメントのあとのセミコロンが <code>while</code> 文の終端．
+		  ロブ・パイクによる名著「プログラミング作法」には
+		  <pre>while (<i>condition</i>)
+        ;</pre>
+		  と書くと良いと書いてあった気がする．
 		</td>
             </tr>
 
@@ -210,18 +219,101 @@
                 <td>
 		  厳密な相互実行方式に伴う問題の本質は <code>P1</code> が非クリティカル領域の実行をしているときに，
 		  <code>P1</code> が共有資源にアクセスできないという状況が発生しうること．
-		  例えば、
-		  <pre>
-<code>turn  0  1  0  0  1  1</code>
-<code>P0   CR NC NC CR NC BW</code>
-<code>P1   BW CR NC NC NC NC  (NC = non critical, CR = critical, BW = busy waiting)</code>
-</pre>
-		  という状況が生じうる。
-		  最後に注目すると、<code>P1</code> は非クリティカル領域を実行しているのにもかかわらず、<code>turn</code> が <code>1</code> なので <code>P0</code> は busy waiting 状態になる。
-		  資源の競合は発生しないが、これは望ましくない。
+		  例えば，
+		  <pre>turn  0  1  0  0  1  1
+P0   CR NC NC CR NC BW
+P1   BW CR NC NC NC NC
+(NC = non critical, CR = critical, BW = busy waiting)</pre>
+		  という状況が生じうる．
+		  最後に注目すると，<code>P1</code> は非クリティカル領域を実行しているのにもかかわらず，<code>turn</code> が <code>1</code> なので <code>P0</code> は busy waiting 状態になる．
+		  資源の競合は発生しないが，これは望ましくない．
 		</td>
             </tr>
-	    
+            <tr>
+                <td class="page">p. 80</td>
+                <td class="memo">メモ</td>
+                <td>
+		  <code>P0, P1</code> がほぼ同時にクリティカル領域に入るような場合を考える．
+		  コードは次の通り．
+		  <pre>
+#define FALSE 0
+#define TRUE  1
+#define N     2
+
+int turn;
+int interested[N];
+
+void enter_region(int process) {
+	int other;
+
+	other = 1 - process;
+	interested[process] = TRUE;
+	turn = process;
+	while (turn == process && interested[other] == TRUE)
+        	;
+}
+
+void leave_region(int process) {
+        interested[process] = FALSE;
+}</pre>まず，<code>turn</code> にプロセス番号がセットされる．
+		  あとにセットした方のプロセス番号が有効である．
+		  <code>interested</code> は両方のプロセスに対してフラグが立っている．
+		  <code>P0</code> が <code>turn</code> を獲得したとしよう．
+		  つまり，<code>turn = 0</code> となっている．
+		  <code>while</code> 文に到達すると，<code>P0</code> は <code>P1</code> の <code>interested</code> フラグが下がるまで，ループに入る．
+		  このようにして，資源の競合を防ぐ．
+		</td>
+            </tr>
+
+            <tr>
+                <td class="page">p. 81</td>
+                <td class="remark">注意</td>
+                <td>
+		  つまり，図 2.11 における <code>turn</code> 変数は busy waiting になる <code>turn</code> のこと．
+		</td>
+            </tr>
+
+            <tr>
+                <td class="page">p. 81</td>
+                <td class="remark">注意</td>
+                <td>
+		  TSL（test and set lock）命令は <code>TSL REGISTER, LOCK</code> のように記述し，
+		  <ol>
+		    <li>アドレス <code>LOCK</code> に格納されている値を <code>REGISTER</code> に格納する．</li>		    
+		    <li>アドレス <code>LOCK</code> に非 0 の値をセットする</li>
+		  </ol>
+		  を行う．
+		  TSL 命令はアトミックである．
+		  つまり，この命令が実行される間に他の命令は共有資源を利用できない．
+		</td>
+            </tr>
+
+            <tr>
+                <td class="page">p. 82</td>
+                <td class="memo">メモ</td>
+                <td>
+		  TSL 命令を使った相互排除実現の方法もある．
+		  <pre>ENTER_REGION:
+	TSL REGISTER, LOCK
+	CMP REGISTER, 0
+	JMP ENTER_REGION
+        RET
+
+LEAVE_REGION:
+	MOV LOCK, 0
+	RET</pre>
+		  これで実現可能なのは明白．
+		  
+		</td>
+            </tr>
+
+            <tr>
+                <td class="page">p. 83</td>
+                <td class="memo">メモ</td>
+                <td>
+		  優先度逆転問題の本質はつまり，優先度が低いプロセス <code>L</code> が <code>LOCK</code> を保持したまま，中断されることで，優先度の高いプロセス <code>H</code> が永遠に busy waiting になってしまうこと．
+		</td>
+            </tr>
 	    
         </tbody>
     </table>
